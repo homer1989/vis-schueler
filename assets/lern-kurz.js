@@ -221,19 +221,19 @@ LERN["brueche"] = (() => {
     { typ: "Unechter Bruch", q: "Schreibe 7/4 als gemischte Zahl.", fig: kreis(7, 4),
       steps: [],
       a: "", zeige: ZG(["#br-op [data-v='bruch']", "#br-form [data-v='kreis']"], { "#br-z": 7, "#br-n": 4 }) },
-    { typ: "Erweitern", q: `Erweitere ${fr(1, 2)} mit 3.`, fig: bal2(1, 2, 3, 6),
+    { typ: "Erweitern", q: `Erweitere ${fr(1, 2)} mit 3.`, fig: bal(1, 2),
       steps: [],
       a: "", zeige: ZG(["#br-op [data-v='bruch']", "#br-form [data-v='balken']"], { "#br-z": 3, "#br-n": 6 }) },
-    { typ: "Kürzen", q: `Kürze ${fr(8, 12)} so weit wie möglich.`, fig: bal2(8, 12, 2, 3),
+    { typ: "Kürzen", q: `Kürze ${fr(8, 12)} so weit wie möglich.`, fig: bal(8, 12),
       steps: [],
       a: "", zeige: ZG(["#br-op [data-v='bruch']", "#br-form [data-v='balken']"], { "#br-z": 8, "#br-n": 12 }) },
     { typ: "Brüche ordnen", q: `Welcher Bruch ist größer: ${fr(2, 3)} oder ${fr(3, 4)}?`,
       steps: [],
       a: "" },
-    { typ: "Addieren, gleichnamig", q: `Berechne ${fr(2, 7)} + ${fr(3, 7)}.`, fig: bal(5, 7),
+    { typ: "Addieren, gleichnamig", q: `Berechne ${fr(2, 7)} + ${fr(3, 7)}.`, fig: bal2(2, 7, 3, 7),
       steps: [],
       a: "", zeige: ZG(["#br-op [data-v='add']", "#br-pm [data-v='plus']"], { "#br-z": 2, "#br-n": 7, "#br-z2": 3, "#br-n2": 7 }) },
-    { typ: "Addieren, ungleichnamig", q: `Berechne ${fr(1, 2)} + ${fr(1, 3)}.`, fig: bal(5, 6),
+    { typ: "Addieren, ungleichnamig", q: `Berechne ${fr(1, 2)} + ${fr(1, 3)}.`, fig: bal2(1, 2, 1, 3),
       steps: [],
       a: "", zeige: ZG(["#br-op [data-v='add']", "#br-pm [data-v='plus']"], { "#br-z": 1, "#br-n": 2, "#br-z2": 1, "#br-n2": 3 }) }
   ],
@@ -1249,10 +1249,11 @@ LERN["schriftlich"] = (() => {
     return svgW(`0 0 ${W} ${y + 4}`, s);
   };
   const add = sp(["456", "+ 278", "-", "734", ["11", 1, RED, 1]]);
-  const mul = sp(["346 · 23", "-", "692", ["1038", 0], "-", "7958"].map((r, i) => i === 2 ? ["692", 1] : r));
+  const addQ = sp(["456", "+ 278", "-", ["???", 0, BLU]]);
+  const mulQ = sp(["346 · 23", "-", ["?", 0, BLU]]);
   return {
   plenum: [
-    { typ: "Addieren", q: "Rechne schriftlich: 456 + 278. Nenne die Fachbegriffe.", fig: add,
+    { typ: "Addieren", q: "Rechne schriftlich: 456 + 278. Nenne die Fachbegriffe.", fig: addQ,
       steps: [],
       a: "" },
     { typ: "Überschlag", q: "Schätze 4987 + 3012 mit einem Überschlag. Rechne dann genau.",
@@ -1261,7 +1262,7 @@ LERN["schriftlich"] = (() => {
     { typ: "Subtrahieren", q: "Rechne schriftlich: 702 − 458. Nenne Minuend und Subtrahend.",
       steps: [],
       a: "" },
-    { typ: "Multiplizieren", q: "Rechne schriftlich: 346 · 23. Nenne die Faktoren.", fig: mul,
+    { typ: "Multiplizieren", q: "Rechne schriftlich: 346 · 23. Nenne die Faktoren.", fig: mulQ,
       steps: [],
       a: "" },
     { typ: "Dividieren", q: "Rechne schriftlich: 4536 : 8. Nenne Dividend und Divisor. Mache die Probe.",
@@ -1309,9 +1310,9 @@ LERN["schriftlich"] = (() => {
 /* Unterricht: Trigonometrie – Kl. 10 (Schnittpunkt 10, S. 88–108) */
 LERN["trigonometrie"] = {
   plenum: [
-    { typ: "Seiten benennen", q: "Im rechtwinkligen Dreieck liegt der Winkel α bei A. Welche Seite ist Gegenkathete, Ankathete, Hypotenuse?",
-      fig: svgW("0 0 300 190", `<path d="M30 160H250V40Z" fill="#dbeafe" stroke="${INK}" stroke-width="3"/><path d="M230 160V140H250" fill="none" stroke="${INK}" stroke-width="2"/><text x="40" y="150" fill="${RED}">α</text><text x="10" y="178" fill="${INK}">A</text>
-        <text x="110" y="182" fill="${INK}" font-size="15">Ankathete</text><text x="256" y="105" fill="${BLU}" font-size="15">Gegen-</text><text x="256" y="123" fill="${BLU}" font-size="15">kathete</text><text x="70" y="85" fill="${RED}" font-size="15">Hypotenuse</text>`),
+    { typ: "Seiten benennen", q: "Im rechtwinkligen Dreieck liegt der Winkel α bei A. Welche Seite (a, b oder c) ist Gegenkathete, Ankathete, Hypotenuse?",
+      fig: svgW("0 0 280 190", `<path d="M30 160H240V40Z" fill="#dbeafe" stroke="${INK}" stroke-width="3"/><path d="M220 160V140H240" fill="none" stroke="${INK}" stroke-width="2"/><text x="44" y="150" fill="${RED}">α</text><text x="12" y="178" fill="${INK}">A</text>
+        <text x="130" y="182" fill="${INK}">b</text><text x="250" y="106" fill="${BLU}">a</text><text x="115" y="90" fill="${RED}">c</text>`),
       steps: [], a: "" },
     { typ: "Sinus: Seite berechnen", q: "α = 35°, Hypotenuse c = 12 cm. Wie lang ist die Gegenkathete a?",
       steps: [], a: "" },
@@ -1423,7 +1424,7 @@ LERN["zahlenstrahl"] = { kl: {
     { typ: "Bruch am Zahlenstrahl", q: "Welche Bruchzahl zeigt der Pfeil?", fig: zsSvg(0, 2, 0.1, 1, [{ v: 0.7, txt: "?" }]),
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.1']"], { "#z-min": 0, "#z-max": 2, "#z-mark": 0.7 }) },
-    { typ: "Dieselbe Stelle", q: `Zeige: ${fr(1, 2)} und ${fr(2, 4)} sind dieselbe Bruchzahl.`, fig: zsSvg(0, 1, 0.25, 1, [{ v: 0.5, txt: "1/2 = 2/4" }]),
+    { typ: "Dieselbe Stelle", q: `Zeige: ${fr(1, 2)} und ${fr(2, 4)} sind dieselbe Bruchzahl.`, fig: zsSvg(0, 1, 0.25, 1, [{ v: 0.5, txt: "?" }]),
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.5']"], { "#z-min": 0, "#z-max": 2, "#z-mark": 0.5 }) },
     { typ: "Gemischte Zahl", q: "Lies die Markierung ab. Schreibe als gemischte Zahl und als unechten Bruch.", fig: zsSvg(0, 2, 0.5, 1, [{ v: 1.5, txt: "?" }]),
@@ -1432,7 +1433,7 @@ LERN["zahlenstrahl"] = { kl: {
     { typ: "Dezimalbruch", q: `Schreibe ${fr(3, 10)} und ${fr(25, 100)} als Dezimalbruch.`,
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.1']"], { "#z-min": 0, "#z-max": 1, "#z-mark": 0.3 }) },
-    { typ: "Vergleichen", q: `Was ist größer: ${fr(3, 5)} oder 0,7?`, fig: zsSvg(0, 1, 0.1, 1, [{ v: 0.6, txt: "3/5" }, { v: 0.7, txt: "0,7", col: BLU }]),
+    { typ: "Vergleichen", q: `Was ist größer: ${fr(3, 5)} oder 0,7?`, fig: zsSvg(0, 1, 0.1, 1, [{ v: 0.7, txt: "0,7", col: BLU }]),
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.1']"], { "#z-min": 0, "#z-max": 1, "#z-mark": 0.6 }) },
     { typ: "Ordnen", q: `Ordne der Größe nach: ${fr(3, 4)}; 0,5; 1 ${fr(1, 4)}; ${fr(7, 10)}.`,
@@ -1474,10 +1475,10 @@ LERN["zahlenstrahl"] = { kl: {
 
 7: {
   plenum: [
-    { typ: "Negative Zahl ablesen", q: "Welche Zahl zeigt der Pfeil?", fig: zsSvg(-5, 5, 1, 1, [{ v: -3, txt: "?" }]),
+    { typ: "Negative Zahl ablesen", q: "Welche Zahl zeigt der Pfeil?", fig: zsSvg(-5, 5, 1, 5, [{ v: -3, txt: "?" }]),
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='1']"], { "#z-min": -5, "#z-max": 5, "#z-mark": -3 }) },
-    { typ: "Gegenzahl", q: "Nenne die Gegenzahl von 2,5 und von −4.", fig: zsSvg(-5, 5, 0.5, 1, [{ v: -2.5, txt: "−2,5" }, { v: 2.5, txt: "2,5", col: BLU }]),
+    { typ: "Gegenzahl", q: "Nenne die Gegenzahl von 2,5 und von −4.", fig: zsSvg(-5, 5, 0.5, 1, [{ v: -4, txt: "−4" }, { v: 2.5, txt: "2,5", col: BLU }]),
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.5']"], { "#z-min": -5, "#z-max": 5, "#z-mark": -2.5 }) },
     { typ: "Ordnen", q: "Welche Zahl ist größer: −3 oder −1?", fig: zsSvg(-5, 5, 1, 1, [{ v: -3, txt: "−3" }, { v: -1, txt: "−1", col: BLU }]),
@@ -1486,7 +1487,7 @@ LERN["zahlenstrahl"] = { kl: {
     { typ: "Betrag", q: "Bestimme |−3,5| und |3,5|.",
       steps: [],
       a: "", zeige: ZG(["#z-snap [data-v='0.5']"], { "#z-min": -5, "#z-max": 5, "#z-mark": -3.5 }) },
-    { typ: "Temperatur", q: "Es sind −4 °C. Die Temperatur steigt um 7 Grad. Wie warm ist es dann?", fig: zsSvg(-5, 5, 1, 1, [{ v: -4, txt: "−4" }, { v: 3, txt: "?", col: BLU }]),
+    { typ: "Temperatur", q: "Es sind −4 °C. Die Temperatur steigt um 7 Grad. Wie warm ist es dann?", fig: zsSvg(-5, 5, 1, 1, [{ v: -4, txt: "−4" }]),
       steps: [],
       a: "" },
     { typ: "Abstand zweier Zahlen", q: "Wie groß ist der Abstand von −2 und 3,5?", fig: zsSvg(-5, 5, 0.5, 1, [{ v: -2, txt: "−2" }, { v: 3.5, txt: "3,5", col: BLU }]),
@@ -1497,7 +1498,7 @@ LERN["zahlenstrahl"] = { kl: {
     leicht: [
       { q: "Nenne die Gegenzahl und den Betrag von −7.", tipp: "Der Betrag ist der Abstand von 0.", a: "" },
       { q: "Setze &lt; oder &gt; ein: −8 ○ −3; −0,5 ○ −0,05; 2 ○ −10.", tipp: "Welche Zahl liegt weiter rechts?", a: "" },
-      { q: "Lies A und B ab.", fig: zsSvg(-4, 4, 1, 1, [{ v: -3, txt: "A" }, { v: 1, txt: "B", col: BLU }]), tipp: "Links von 0 sind die Zahlen negativ.", a: "" }
+      { q: "Lies A und B ab.", fig: zsSvg(-4, 4, 1, 2, [{ v: -3, txt: "A" }, { v: 1, txt: "B", col: BLU }]), tipp: "Links von 0 sind die Zahlen negativ.", a: "" }
     ],
     mittel: [
       { q: "Morgens −6 °C, mittags 9 °C, abends −2 °C. Um wie viel Grad steigt und fällt die Temperatur?", tipp: "Rechne den Abstand der beiden Werte.", a: "" },
@@ -1536,7 +1537,7 @@ LERN["zufall"] = { kl: {
         a: "",
         zeige: ZG([`#wf-mode [data-v="ein"]`, "#wf-reset", `#wf-type [data-v="2"]`, `#wf-btns [data-n="100"]`]) },
       { typ: `Würfel: gerade Zahl`, q: `Ein Würfel wird geworfen. Wie wahrscheinlich ist eine gerade Zahl?`,
-        fig: svgW("0 0 300 70", [1, 2, 3, 4, 5, 6].map((v, i) => `<rect x="${12 + i * 46}" y="10" width="40" height="40" rx="5" fill="${v % 2 ? "none" : "#dbeafe"}" stroke="${INK}" stroke-width="2.5"/><text x="${32 + i * 46}" y="38" text-anchor="middle" fill="${INK}">${v}</text>`).join("")),
+        fig: svgW("0 0 300 70", [1, 2, 3, 4, 5, 6].map((v, i) => `<rect x="${12 + i * 46}" y="10" width="40" height="40" rx="5" fill="none" stroke="${INK}" stroke-width="2.5"/><text x="${32 + i * 46}" y="38" text-anchor="middle" fill="${INK}">${v}</text>`).join("")),
         steps: [],
         a: "",
         zeige: ZG([`#wf-mode [data-v="ein"]`, "#wf-reset", `#wf-type [data-v="6"]`, `#wf-btns [data-n="100"]`]) },

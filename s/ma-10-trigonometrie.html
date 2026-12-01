@@ -63,7 +63,7 @@ body.hell .modus[aria-pressed="true"]{background:#facc15;color:#1a1400;border-co
 .treffer button:hover,.treffer button:focus-visible,.treffer button.akt{background:var(--surface-2);outline:none}
 .treffer small{display:block;color:var(--muted);font-size:15px}.treffer .leer{padding:10px 12px;color:var(--muted);font-size:15px}
 @media (max-width:1760px){header.top{gap:8px;padding:8px 12px}.fach{padding:0 14px;font-size:18px}.kl{min-width:46px;padding:0 9px;font-size:18px}.suche input{width:165px}.modus,.thema,.praes,.exp,.qr{font-size:16px;padding:0 10px}}
-@media (max-width:1620px){header.top .kt{display:none}.modus,.thema,.praes,.exp,.qr{min-width:52px;padding:0 10px;font-size:21px}.suche input{width:150px}.klassen .t{display:none}}
+@media (max-width:1620px){header.top .kt{display:none}header.top{gap:6px}.fach{padding:0 11px;font-size:17px}.kl{min-width:42px;padding:0 8px}.modus,.thema,.praes,.exp,.qr{min-width:48px;padding:0 9px;font-size:20px}.suche input{width:125px}.klassen .t{display:none}}
 .treffer [data-f="mathe"]{--fc:var(--fach-ma)}.treffer [data-f="physik"]{--fc:var(--fach-ph)}.treffer [data-f="informatik"]{--fc:var(--fach-in)}
 /* Schülermodus: Lösungen und Lehrkraft-Hinweise aus (02-struktur.md Abschnitt 5) */
 body.schueler .nurL,body.schueler #m-loes{display:none!important}
@@ -3267,12 +3267,13 @@ function PhysikEmbed(id, SRCS, IDS){
     else if (window.DRUCK) (document.body.classList.contains("schueler") ? DRUCK.schuelerAb() : DRUCK.oeffne());
   });
   PV.halten(mat.querySelector('[data-m="loes"]'), () => { const m = matJetzt(); if (m && m.loes) PV.oeffne(m.loes, "🔑 Lösung: " + m.titel); });
+  const voll = i => (typeof RAHMEN_A === "string" && typeof SRCS[i] === "string" && SRCS[i].startsWith("/* ===== THEMA")) ? RAHMEN_A + SRCS[i] + RAHMEN_B : SRCS[i];
   const pick = i => {
     if (i === cur) return; cur = i;
     bs.forEach((b, j) => b.setAttribute("aria-pressed", j === i ? "true" : "false"));
     if (bs[i] && bs[i].scrollIntoView) try { bs[i].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (_) {}
     { const m = matJetzt(); mat.querySelector('[data-m="loes"]').hidden = !(m && m.loes); }
-    fr.srcdoc = SRCS[i];
+    fr.srcdoc = voll(i);
     if (window.onSubPick) window.onSubPick(id, IDS ? IDS[i] : null);
     fr.addEventListener("load", () => { if (fr.contentWindow) fr.contentWindow.focus(); zoomIn(); if (window.MODUS) MODUS.frame(fr); if (window.THEMA) THEMA.frame(fr); }, { once: true });
   };
@@ -3306,7 +3307,7 @@ function PhysikEmbed(id, SRCS, IDS){
     /** Deep-Link: Animation per Kennung (z. B. "o4") wählen */
     sel(sub){ const i = IDS ? IDS.indexOf(sub) : -1; if (i >= 0) pick(i); },
     sub: () => (IDS && cur >= 0 ? IDS[cur] : null),
-    lern, lernKey: () => id + ":" + cur, src: () => SRCS[cur],
+    lern, lernKey: () => id + ":" + cur, src: () => voll(cur),
     key(e){
       const w = fr.contentWindow; if (!w || !w.document || !w.document.body) return;
       const ev = new w.KeyboardEvent("keydown", { key: e.key, code: e.code, shiftKey: e.shiftKey, bubbles: true, cancelable: true });
@@ -3367,7 +3368,7 @@ const hashOf = () => { const e = katById(ST.id);
   const m = MODS[e.id], sub = m && m.sub ? m.sub() : null, i = idVon(e.id, ST.kl, sub);
   if (i) return "#" + i;
   return "#/" + e.fach + "/" + ST.kl + "/" + e.slug + (sub ? "/" + sub : ""); };
-const setHash = () => { if (EXPORT) return; const sch = (window.MODUS && MODUS.fest && !/[?&]schueler\b/.test(location.search)) || /[?&]schueler\b/.test(location.hash); const h = hashOf() + (sch ? "?schueler" : ""); if (location.hash !== h) try { history.replaceState(null, "", h); } catch (_) {} };
+const setHash = () => { if (EXPORT) return; const sch = (window.MODUS && MODUS.fest && !/[?&]schueler\b/.test(location.search)) || /[?&]schueler\b/.test(location.hash); const base = hashOf(), h = base + (sch ? "?schueler" : ""); if (!sch) try { localStorage.setItem("vis-last", base.startsWith("#/") ? "" : base.slice(1)); } catch (_) {} if (location.hash !== h) try { history.replaceState(null, "", h); } catch (_) {} };
 
 function renderTop(){
   $$(".fach").forEach(b => b.setAttribute("aria-pressed", b.dataset.fach === ST.fach ? "true" : "false"));
@@ -3406,6 +3407,7 @@ function show(id){
   if (id === "start") renderStart();
   if (current === id) return;
   if (window.LERN_UI && LERN_UI.closePin) LERN_UI.closePin();
+  if (window.BOARD_UI) BOARD_UI.clear();
   if (current && MODS[current].hide) MODS[current].hide();
   $$(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + id));
   current = id;
@@ -3457,7 +3459,11 @@ function klWahl(e, kl){
 function route(){
   if (EXPORT){ const x = IDS[EXPORT.id]; if (x) go(katById(x.e).fach, x.kl, x.e, x.kl, x.sub); return; }   // Schülerdatei: immer diese eine Einheit
   const h = decodeURIComponent(location.hash.replace(/^#\/?/, "").replace(/\?.*$/, "")), p = h.split("/").filter(Boolean);
-  if (!p.length) return go(ST.fach, ST.filt, "start");
+  if (!p.length){
+    let last = ""; try { last = localStorage.getItem("vis-last") || ""; } catch (_) {}
+    if (last && IDS[last]){ const x = IDS[last]; return go(katById(x.e).fach, ST.filt, x.e, x.kl, x.sub); }
+    return go(ST.fach, ST.filt, "start");
+  }
   if (IDS[p[0]]){ const x = IDS[p[0]]; return go(katById(x.e).fach, x.kl, x.e, x.kl, x.sub); }   // feste ID
   if (!FAECHER[p[0]]){                                   // alte Adresse
     const e = katById(p[0]); return e ? go(e.fach, 0, e.id, e.kl[0]) : go(ST.fach, ST.filt, "start"); }
@@ -3465,7 +3471,7 @@ function route(){
   const e = slug && KAT.find(x => x.fach === p[0] && x.slug === slug && MODS[x.id]);
   go(p[0], kl, e ? e.id : "start", kl, sub);
 }
-window.onSubPick = (id) => { if (window.LERN_UI && LERN_UI.closePin) LERN_UI.closePin(); if (id === ST.id) requestAnimationFrame(setHash); };
+window.onSubPick = (id) => { if (window.LERN_UI && LERN_UI.closePin) LERN_UI.closePin(); if (window.BOARD_UI) BOARD_UI.clear(); if (id === ST.id) requestAnimationFrame(setHash); };
 $(".faecher").addEventListener("click", ev => { const b = ev.target.closest(".fach"); if (b){ go(b.dataset.fach, 0, "start"); b.blur(); } });
 $(".klassen").addEventListener("click", ev => { const b = ev.target.closest(".kl"); if (!b || b.disabled) return;
   const k = +b.dataset.kl, e = katById(ST.id);
@@ -3525,6 +3531,7 @@ window.MODUS = (() => {
   let s = fest; if (!fest) try { s = localStorage.getItem("vis-modus") === "schueler"; } catch (_) {}
   const frame = f => { try { f.contentDocument.body.classList.toggle("schueler", s); f.contentWindow.SCHUELER = s; if (window.THEMA) THEMA.frame(f); } catch (_) {} };
   const set = v => { s = v; document.body.classList.toggle("schueler", s);
+    if (s && window.BOARD_UI) BOARD_UI.setTool("off");
     knopf.innerHTML = s ? "🧑‍🎓 <span class=\"kt\">Schüler</span>" : "👩‍🏫 <span class=\"kt\">Lehrkraft</span>"; knopf.setAttribute("aria-pressed", s ? "true" : "false");
     if (!fest) try { localStorage.setItem("vis-modus", s ? "schueler" : "lehrer"); } catch (_) {}
     $$("iframe").forEach(frame);
